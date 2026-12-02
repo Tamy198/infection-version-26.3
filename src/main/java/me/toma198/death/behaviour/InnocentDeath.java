@@ -9,6 +9,8 @@ import org.bukkit.plugin.Plugin;
 import java.util.List;
 
 public class InnocentDeath implements DeathObserver {
+    private static final double INFECTION_RANGE = 30;
+
     @Override
     public void onDeathEvent(Player player, Game gameState, Plugin plugin) {
         List<Player> infected = gameState.toPlayerObjectList(gameState.getInfected());
@@ -56,7 +58,7 @@ public class InnocentDeath implements DeathObserver {
 
             // if within 30 blocks, player gets infected by the infectious disease which is always
             // contracted from within 30 blocks away from an infected
-            if (distFromImp <= 30) {
+            if (distFromImp <= INFECTION_RANGE) {
                 //activateConversion = true;
                 gameState.addToConversionList(player.getUniqueId());
             }
@@ -69,7 +71,7 @@ public class InnocentDeath implements DeathObserver {
 
             // Inform if imposters have won
             if (gameState.getInfected().size() >=
-                    gameState.getPlayers().size() - gameState.getDead().size()) {
+                    gameState.getPlayers().size() - gameState.getDeathList().size()) {
                 gameState.infectedWin();
             }
         }

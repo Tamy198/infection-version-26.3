@@ -1,5 +1,6 @@
 package me.toma198.listener;
 
+import me.toma198.infection.DeadlyBlockPlacerStorage;
 import me.toma198.infection.Game;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
@@ -9,31 +10,33 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
+import java.util.UUID;
+
 public class KillListener implements Listener {
     private final Game gameState;
+    private final DeadlyBlockPlacerStorage storage;
 
-    public KillListener(Game gameState) {
+    public KillListener(Game gameState, DeadlyBlockPlacerStorage storage) {
         this.gameState = gameState;
+        this.storage = storage;
     }
 
     @EventHandler
-    public void onKill(EntityDamageByEntityEvent e) {
-        // Direct kill
-        if (e.getEntityType() == EntityType.PLAYER) {
-            Entity attacker = e.getDamager();
-            Player victim = Bukkit.getPlayer(e.getEntity().getUniqueId());
+    public void onKill(EntityDamageByEntityEvent event) {
+        Entity attacker = event.getDamager();
 
-            boolean victimDeath = (victim.getHealth() - e.getDamage()) <= 0;
+        if (event.getEntityType().equals(EntityType.TNT_MINECART)) {
+            Player victim = Bukkit.getPlayer(event.getEntity().getUniqueId());
 
-            /*
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                if (victim.isDead()) {
-                    victimDeath = true;
-                }
-            }, 1L);
-             */
+            boolean victimDeath = (victim.getHealth() - event.getDamage()) <= 0;
 
-            if (victimDeath && gameState.getInfected().contains(attacker.getUniqueId())) {
+            UUID responsiblePlayer = null;
+            if (attacker.getType() == EntityType.TNT_MINECART) {
+                responsiblePlayer = storage.responsibleForTntMinecart(attacker);
+            }
+
+            if (victimDeath && responsiblePlayer != null
+                    && gameState.getInfected().contains(responsiblePlayer)) {
                 gameState.addToConversionList(victim.getUniqueId());
             }
         }

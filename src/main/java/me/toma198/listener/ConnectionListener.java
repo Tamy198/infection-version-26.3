@@ -14,12 +14,12 @@ public class ConnectionListener implements Listener {
     }
 
     @EventHandler
-    public void onJoin(PlayerJoinEvent e) {
-        gameState.addToPlayers(e.getPlayer().getUniqueId());
+    public void onJoin(PlayerJoinEvent event) {
+        gameState.addToPlayers(event.getPlayer().getUniqueId());
     }
 
     @EventHandler
-    public void onLeave(PlayerQuitEvent e) {
-        gameState.removeFromPlayers(e.getPlayer().getUniqueId());
+    public void onLeave(PlayerQuitEvent event) {
+        gameState.removeFromPlayers(event.getPlayer().getUniqueId());
     }
 }

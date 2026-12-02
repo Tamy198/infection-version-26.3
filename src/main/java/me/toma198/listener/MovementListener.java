@@ -14,12 +14,12 @@ public class MovementListener implements Listener {
     }
 
     @EventHandler
-    public void onMoveEvent(PlayerMoveEvent e) {
+    public void onMoveEvent(PlayerMoveEvent event) {
         // Prevent movement when being infected
-        Player player = e.getPlayer();
+        Player player = event.getPlayer();
         if (gameState.getConversionList().contains(player.getUniqueId())) {
-            e.setTo(e.getFrom());
-            e.setCancelled(true);
+            event.setTo(event.getFrom());
+            event.setCancelled(true);
         }
     }
 }

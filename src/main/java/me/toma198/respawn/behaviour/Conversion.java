@@ -53,7 +53,7 @@ public class Conversion implements RespawnObserver {
 
             // Inform if imposters have won (with suspense after the conversion lol)
             if (gameState.getInfected().size() >=
-                    gameState.getPlayers().size() - gameState.getDead().size()) {
+                    gameState.getPlayers().size() - gameState.getDeathList().size()) {
                 gameState.infectedWin();
             }
         }, 600L);

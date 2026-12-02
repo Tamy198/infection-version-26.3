@@ -14,11 +14,11 @@ public class JumpListener implements Listener {
     }
 
     @EventHandler
-    public void onJump(PlayerJumpEvent e) {
+    public void onJump(PlayerJumpEvent event) {
         // Prevent movement when being infected
-        Player player = e.getPlayer();
+        Player player = event.getPlayer();
         if (gameState.getConversionList().contains(player.getUniqueId())) {
-            e.setCancelled(true);
+            event.setCancelled(true);
         }
     }
 }

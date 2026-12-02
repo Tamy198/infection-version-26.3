@@ -15,7 +15,8 @@ public class Infection extends JavaPlugin {
         // Plugin startup logic
         System.out.println("Hiiii!!!");
 
-        Game gameState = new Game();
+        DeadlyBlockPlacerStorage storage = new DeadlyBlockPlacerStorage();
+        Game gameState = new Game(storage);
 
         registerCommand("infection", List.of("i"), new InfectionCommand(this, gameState));
 
@@ -41,7 +42,9 @@ public class Infection extends JavaPlugin {
         getServer().getPluginManager().registerEvents(respawnListener, this);
         getServer().getPluginManager().registerEvents(new JumpListener(gameState), this);
         getServer().getPluginManager().registerEvents(new MovementListener(gameState), this);
-        getServer().getPluginManager().registerEvents(new KillListener(gameState), this);
+        getServer().getPluginManager().registerEvents(new KillListener(gameState, storage), this);
+        getServer().getPluginManager().registerEvents(new ExplosiveDestroyedListener(storage), this);
+        getServer().getPluginManager().registerEvents(new ExplosivePlacementListener(storage), this);
     }
 
     @Override

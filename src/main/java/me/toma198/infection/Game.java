@@ -15,10 +15,16 @@ public class Game {
     private final Set<UUID> players = new HashSet<>();
     private Set<UUID> infected = new HashSet<>();
     private Set<UUID> innocents = new HashSet<>();
-    private final Set<UUID> dead = new HashSet<>();
+    private final Set<UUID> deathList = new HashSet<>();
 
     // To track who needs to be converted
     private final Set<UUID> conversionList = new HashSet<>();
+
+    private final DeadlyBlockPlacerStorage storage;
+
+    public Game(DeadlyBlockPlacerStorage storage) {
+        this.storage = storage;
+    }
 
     public List<UUID> getPlayers() {
         // Copy player list to ensure we aren't exposing the original to mutation outside the class
@@ -33,8 +39,8 @@ public class Game {
         return new ArrayList<>(innocents);
     }
 
-    public List<UUID> getDead() {
-        return new ArrayList<>(dead);
+    public List<UUID> getDeathList() {
+        return new ArrayList<>(deathList);
     }
 
     public List<UUID> getConversionList() {
@@ -68,11 +74,11 @@ public class Game {
     }
 
     public void addToDead(UUID player) {
-        dead.add(player);
+        deathList.add(player);
     }
 
     public void removeFromDead(UUID player) {
-        dead.add(player);
+        deathList.add(player);
     }
 
     public void addToConversionList(UUID player) {
@@ -116,7 +122,7 @@ public class Game {
     public void resetGame() {
         infected.clear();
         innocents.clear();
-        dead.clear();
+        deathList.clear();
         conversionList.clear();
     }
 }

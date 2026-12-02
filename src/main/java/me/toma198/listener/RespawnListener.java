@@ -39,8 +39,8 @@ public class RespawnListener implements Listener {
     }
 
     @EventHandler
-    public void onPlayerRespawn(PlayerRespawnEvent e) {
-        Player player = e.getPlayer();
+    public void onPlayerRespawn(PlayerRespawnEvent event) {
+        Player player = event.getPlayer();
         Location location = player.getLocation();
 
         // Delay teleportation to where they died until after the player respawns relative to

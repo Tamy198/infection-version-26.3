@@ -57,8 +57,14 @@ public class DeathListener implements Listener {
     };
 
     @EventHandler
-    public void onDeath(PlayerDeathEvent e) {
-        String deathMessage = PlainTextComponentSerializer.plainText().serialize(e.deathMessage());
+    public void onDeath(PlayerDeathEvent event) {
+        checkDeathMessage(event);
+        notifyDeathObservers(event.getEntity());
+    }
+
+    private void checkDeathMessage(PlayerDeathEvent event) {
+        String deathMessage =
+                PlainTextComponentSerializer.plainText().serialize(event.deathMessage());
 
         // TODO: check the players don't contain item kill words
 
@@ -86,14 +92,12 @@ public class DeathListener implements Listener {
         }
 
         // Check if the attacker is one of the infected
-        Player dead = e.getEntity();
+        Player dead = event.getEntity();
         for (Player infected : gameState.toPlayerObjectList(gameState.getInfected())) {
             if (infected.getName().equals(attacker)) {
                 gameState.addToConversionList(dead.getUniqueId());
                 break;
             }
         }
-
-        notifyDeathObservers(dead);
     }
 }
