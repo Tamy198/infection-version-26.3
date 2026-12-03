@@ -17,7 +17,8 @@ public class MovementListener implements Listener {
     public void onMoveEvent(PlayerMoveEvent event) {
         // Prevent movement when being infected
         Player player = event.getPlayer();
-        if (gameState.getConversionList().contains(player.getUniqueId())) {
+        if (gameState.getConversionList().contains(player.getUniqueId())
+                && player.getVelocity().getY() >= 0) {
             event.setTo(event.getFrom());
             event.setCancelled(true);
         }

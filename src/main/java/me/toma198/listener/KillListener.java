@@ -31,7 +31,7 @@ public class KillListener implements Listener {
             boolean victimDeath = (victim.getHealth() - event.getDamage()) <= 0;
 
             UUID responsiblePlayer = null;
-            if (attacker.getType() == EntityType.TNT_MINECART) {
+            if (attacker.getType().equals(EntityType.TNT_MINECART)) {
                 responsiblePlayer = storage.responsibleForTntMinecart(attacker);
             }
 

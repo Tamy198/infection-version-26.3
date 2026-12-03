@@ -1,8 +1,12 @@
 package me.toma198.listener;
 
 import me.toma198.death.behaviour.DeathObserver;
+import me.toma198.infection.DeadlyBlockPlacerStorage;
 import me.toma198.infection.Game;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Location;
+import org.bukkit.block.Block;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -11,16 +15,19 @@ import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class DeathListener implements Listener {
     private final Game gameState;
     private final Plugin plugin;
+    private final DeadlyBlockPlacerStorage storage;
 
     private final List<DeathObserver> observers = new ArrayList<>();
 
-    public DeathListener(Game gameState, Plugin plugin) {
+    public DeathListener(Game gameState, Plugin plugin, DeadlyBlockPlacerStorage storage) {
         this.gameState = gameState;
         this.plugin = plugin;
+        this.storage = storage;
     }
 
     public void addDeathObserver(DeathObserver o) {
@@ -98,6 +105,19 @@ public class DeathListener implements Listener {
                 gameState.addToConversionList(dead.getUniqueId());
                 break;
             }
+        }
+
+        // Dripstone trap
+        if (attacker.isEmpty() && deathMessage.contains("stalagmite")) {
+            //dripstoneDeath(victim, event.getEntity().getLocation(), dripstone);
+        }
+    }
+
+    private void dripstoneDeath(Player victim, Location death, Block dripstone) {
+        UUID responsiblePlayer = storage.responsibleForDripstone(dripstone);
+
+        if (responsiblePlayer != null && gameState.getInfected().contains(responsiblePlayer)) {
+            gameState.addToConversionList(victim.getUniqueId());
         }
     }
 }

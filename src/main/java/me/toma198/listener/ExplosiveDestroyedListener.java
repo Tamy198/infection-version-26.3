@@ -33,9 +33,11 @@ public class ExplosiveDestroyedListener implements Listener {
 
     @EventHandler
     public void onTntMinecartBroken(EntityDamageByEntityEvent event) {
-        if (event.getEntityType() == EntityType.TNT_MINECART) {
+        if (event.getEntityType().equals(EntityType.TNT_MINECART)) {
             if (event.getEntity().isDead()) {
                 System.out.println("Tnt minecart destroyed");
+
+                storage.removeExplosive(event.getEntity());
 
                 for (EntityPlacer entityParent : storage.getTntMinecartPlaced()) {
                     System.out.println(entityParent);

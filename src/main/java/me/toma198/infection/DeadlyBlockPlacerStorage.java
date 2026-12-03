@@ -9,11 +9,14 @@ import java.util.List;
 import java.util.UUID;
 
 public class DeadlyBlockPlacerStorage {
+    // TODO: class is does not follow OCP - use Enums??
+
     private static final double CLOSE_PROXIMITY = 0.1;
 
     // Track all deadly blocks placed by players to track kills by explosives
     private final List<BlockPlacer> tntPlaced = new ArrayList<>();
     private final List<EntityPlacer> tntMinecartsPlaced = new ArrayList<>();
+    private final List<BlockPlacer> dripstonePlaced = new ArrayList<>();
 
     public List<BlockPlacer> getTntPlaced() {
         // Return a copy so were not mutating the original list, meaning we should not add/remove
@@ -25,19 +28,27 @@ public class DeadlyBlockPlacerStorage {
         return new ArrayList<>(tntMinecartsPlaced);
     }
 
+    public List<BlockPlacer> getDripstonePlaced() {
+        return new ArrayList<>(dripstonePlaced);
+    }
+
     public void addTnt(BlockPlacer tntPlacer) {
         System.out.println("Added tnt to storage list");
         tntPlaced.add(tntPlacer);
     }
 
-    // TODO: not very OCP
     public void addTntMinecart(EntityPlacer tntMinecartPlacer) {
         System.out.println("Added minecart to storage list");
         tntMinecartsPlaced.add(tntMinecartPlacer);
     }
 
+    public void addDripstone(BlockPlacer dripstonePlacer) {
+        System.out.println("Added dripstone to storage list");
+        dripstonePlaced.add(dripstonePlacer);
+    }
+
     public void removeExplosive(Block tnt) {
-        System.out.println("Removed explosive to storage list");
+        System.out.println("Trying to remove explosives from storage list");
         for (BlockPlacer blockPlacer : tntPlaced) {
             if (blockPlacer.equals(tnt)) {
                 tntPlaced.remove(blockPlacer);
@@ -47,10 +58,20 @@ public class DeadlyBlockPlacerStorage {
     }
 
     public void removeExplosive(Entity tntMinecart) {
-        System.out.println("Removed explosive to storage list");
+        System.out.println("Trying to remove explosives from storage list");
         for (EntityPlacer entityPlacer : tntMinecartsPlaced) {
             if (entityPlacer.equals(tntMinecart)) {
                 tntMinecartsPlaced.remove(tntMinecart);
+                break;
+            }
+        }
+    }
+
+    public void removeDripstone(Block dripstone) {
+        System.out.println("Trying to remove dripstone from storage list");
+        for (BlockPlacer blockPlacer : dripstonePlaced) {
+            if (blockPlacer.equals(dripstone)) {
+                dripstonePlaced.remove(blockPlacer);
                 break;
             }
         }
@@ -66,7 +87,20 @@ public class DeadlyBlockPlacerStorage {
         return responsible;
     }
 
-    /*
+    public UUID responsibleForDripstone(Block dripstone) {
+        if (dripstone == null) {
+            return null;
+        }
+
+        UUID responsible = null;
+        for (BlockPlacer dripstonePlacer : dripstonePlaced) {
+            if (dripstonePlacer.getBlock().equals(dripstone)) {
+                responsible = dripstonePlacer.getPlacer();
+            }
+        }
+        return responsible;
+    }
+
     private boolean equals(Location deadlyBlock, Location primedBlock) {
         // If, when primed, the primed explosive if within a reasonable close range to where an
         // explosive block was placed, it's very likely they are the same block
@@ -90,11 +124,12 @@ public class DeadlyBlockPlacerStorage {
 
         double dist = Math.sqrt(absX + absY + absZ);
 
+        // TODO: remove block from BlockPlacer storage
+
         if (dist <= CLOSE_PROXIMITY) {
             System.out.println("Close");
             return true;
         }
         return false;
     }
-     */
 }
