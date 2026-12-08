@@ -22,12 +22,7 @@ public class ExplosiveDestroyedListener implements Listener {
         Material material = event.getBlock().getBlockData().getMaterial();
 
         if (material.toString().equals("TNT")) {
-            System.out.println("Tnt destroyed");
             storage.removeExplosive(event.getBlock());
-
-            for (BlockPlacer blockPlacer : storage.getTntPlaced()) {
-                System.out.println(blockPlacer);
-            }
         }
     }
 
@@ -35,13 +30,7 @@ public class ExplosiveDestroyedListener implements Listener {
     public void onTntMinecartBroken(EntityDamageByEntityEvent event) {
         if (event.getEntityType().equals(EntityType.TNT_MINECART)) {
             if (event.getEntity().isDead()) {
-                System.out.println("Tnt minecart destroyed");
-
                 storage.removeExplosive(event.getEntity());
-
-                for (EntityPlacer entityParent : storage.getTntMinecartPlaced()) {
-                    System.out.println(entityParent);
-                }
             }
         }
     }

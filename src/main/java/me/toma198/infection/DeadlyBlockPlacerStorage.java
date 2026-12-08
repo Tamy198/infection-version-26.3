@@ -11,18 +11,25 @@ import java.util.UUID;
 public class DeadlyBlockPlacerStorage {
     // TODO: class is does not follow OCP - use Enums??
 
-    private static final double CLOSE_PROXIMITY = 0.1;
+    private static final double CLOSE_PROXIMITY = 1;
 
     // Track all deadly blocks placed by players to track kills by explosives
-    private final List<BlockPlacer> tntPlaced = new ArrayList<>();
+    private final List<BlockPlacer> tntBlocksPlaced = new ArrayList<>();
+    //private final List<EntityPlacer> tntEntities = new ArrayList<>();
     private final List<EntityPlacer> tntMinecartsPlaced = new ArrayList<>();
     private final List<BlockPlacer> dripstonePlaced = new ArrayList<>();
 
-    public List<BlockPlacer> getTntPlaced() {
+    public List<BlockPlacer> getTntBlocksPlaced() {
         // Return a copy so were not mutating the original list, meaning we should not add/remove
         // to the list outside the class and should only go through the class' method
-        return new ArrayList<>(tntPlaced);
+        return new ArrayList<>(tntBlocksPlaced);
     }
+
+    /*
+    public List<EntityPlacer> getTntEntities() {
+        return new ArrayList<>(tntEntities);
+    }
+     */
 
     public List<EntityPlacer> getTntMinecartPlaced() {
         return new ArrayList<>(tntMinecartsPlaced);
@@ -33,32 +40,39 @@ public class DeadlyBlockPlacerStorage {
     }
 
     public void addTnt(BlockPlacer tntPlacer) {
-        System.out.println("Added tnt to storage list");
-        tntPlaced.add(tntPlacer);
+        tntBlocksPlaced.add(tntPlacer);
     }
 
     public void addTntMinecart(EntityPlacer tntMinecartPlacer) {
-        System.out.println("Added minecart to storage list");
         tntMinecartsPlaced.add(tntMinecartPlacer);
     }
 
     public void addDripstone(BlockPlacer dripstonePlacer) {
-        System.out.println("Added dripstone to storage list");
         dripstonePlaced.add(dripstonePlacer);
     }
 
+    // Convert a tnt block that is ignited into an entity at the same location the block was placed
+    /*
+    public void addToEntityList(Location location, Entity tnt, UUID player) {
+        for (BlockPlacer blockPlacer : tntBlocksPlaced) {
+            if (blockPlacer.getBlock().getLocation().equals(location)) {
+                tntEntities.add(new EntityPlacer(tnt, player));
+                break;
+            }
+        }
+    }
+     */
+
     public void removeExplosive(Block tnt) {
-        System.out.println("Trying to remove explosives from storage list");
-        for (BlockPlacer blockPlacer : tntPlaced) {
+        for (BlockPlacer blockPlacer : tntBlocksPlaced) {
             if (blockPlacer.equals(tnt)) {
-                tntPlaced.remove(blockPlacer);
+                tntBlocksPlaced.remove(blockPlacer);
                 break;
             }
         }
     }
 
     public void removeExplosive(Entity tntMinecart) {
-        System.out.println("Trying to remove explosives from storage list");
         for (EntityPlacer entityPlacer : tntMinecartsPlaced) {
             if (entityPlacer.equals(tntMinecart)) {
                 tntMinecartsPlaced.remove(tntMinecart);
@@ -68,7 +82,6 @@ public class DeadlyBlockPlacerStorage {
     }
 
     public void removeDripstone(Block dripstone) {
-        System.out.println("Trying to remove dripstone from storage list");
         for (BlockPlacer blockPlacer : dripstonePlaced) {
             if (blockPlacer.equals(dripstone)) {
                 dripstonePlaced.remove(blockPlacer);
@@ -87,47 +100,50 @@ public class DeadlyBlockPlacerStorage {
         return responsible;
     }
 
-    public UUID responsibleForDripstone(Block dripstone) {
+    /*
+    public UUID responsibleForTnt(Entity tnt) {
+        UUID responsible = null;
+        for (EntityPlacer tntPlacer : tntEntities) {
+            if (tntPlacer.getEntity().equals(tnt)) {
+                responsible = tntPlacer.getPlacer();
+            }
+        }
+        return responsible;
+    }
+     */
+
+    public UUID responsibleForDripstone(Location dripstone) {
         if (dripstone == null) {
             return null;
         }
 
         UUID responsible = null;
         for (BlockPlacer dripstonePlacer : dripstonePlaced) {
-            if (dripstonePlacer.getBlock().equals(dripstone)) {
+            if (equals(dripstonePlacer.getBlock().getLocation(), dripstone)) {
                 responsible = dripstonePlacer.getPlacer();
             }
         }
         return responsible;
     }
 
-    private boolean equals(Location deadlyBlock, Location primedBlock) {
+    private boolean equals(Location placedBlock, Location deathBlock) {
         // If, when primed, the primed explosive if within a reasonable close range to where an
         // explosive block was placed, it's very likely they are the same block
-        double blockX = deadlyBlock.getX();
-        System.out.println(blockX);
-        double blockY = deadlyBlock.getY();
-        System.out.println(blockY);
-        double blockZ = deadlyBlock.getZ();
-        System.out.println(blockY);
+        double placedBlockX = placedBlock.getX();
+        double placedBlockY = placedBlock.getY();
+        double placedBlockZ = placedBlock.getZ();
 
-        double entityX = primedBlock.getX();
-        System.out.println(entityX);
-        double entityY = primedBlock.getY();
-        System.out.println(entityY);
-        double entityZ = primedBlock.getZ();
-        System.out.println(entityZ);
+        double deathBlockX = deathBlock.getX();
+        double deathBlockY = deathBlock.getY();
+        double deathBlockZ = deathBlock.getZ();
 
-        double absX = Math.pow((blockX - entityX), 2);
-        double absY = Math.pow((blockY - entityY), 2);
-        double absZ = Math.pow((blockZ - entityZ), 2);
+        double absX = Math.pow((placedBlockX - deathBlockX), 2);
+        double absY = Math.pow((placedBlockY - deathBlockY), 2);
+        double absZ = Math.pow((placedBlockZ - deathBlockZ), 2);
 
         double dist = Math.sqrt(absX + absY + absZ);
 
-        // TODO: remove block from BlockPlacer storage
-
-        if (dist <= CLOSE_PROXIMITY) {
-            System.out.println("Close");
+        if (Math.abs(dist - 1) <= CLOSE_PROXIMITY) {
             return true;
         }
         return false;

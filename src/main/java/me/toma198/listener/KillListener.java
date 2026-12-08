@@ -22,23 +22,27 @@ public class KillListener implements Listener {
     }
 
     @EventHandler
-    public void onKill(EntityDamageByEntityEvent event) {
+    public void onDamageEvent(EntityDamageByEntityEvent event) {
         Entity attacker = event.getDamager();
 
-        if (event.getEntityType().equals(EntityType.TNT_MINECART)) {
-            Player victim = Bukkit.getPlayer(event.getEntity().getUniqueId());
+        // Exit if listener picks up tnt minecart as the event entity to avoid errorenous null
+        // behaviour with victim.getHealth()
+        if (event.getEntity().getType().equals(EntityType.ITEM)) {
+            return;
+        }
 
-            boolean victimDeath = (victim.getHealth() - event.getDamage()) <= 0;
+        Player victim = Bukkit.getPlayer(event.getEntity().getUniqueId());
 
-            UUID responsiblePlayer = null;
-            if (attacker.getType().equals(EntityType.TNT_MINECART)) {
-                responsiblePlayer = storage.responsibleForTntMinecart(attacker);
-            }
+        boolean victimDeath = (victim.getHealth() - event.getDamage()) <= 0;
 
-            if (victimDeath && responsiblePlayer != null
-                    && gameState.getInfected().contains(responsiblePlayer)) {
-                gameState.addToConversionList(victim.getUniqueId());
-            }
+        UUID responsiblePlayer = null;
+        if (attacker.getType().equals(EntityType.TNT_MINECART)) {
+            responsiblePlayer = storage.responsibleForTntMinecart(attacker);
+        }
+
+        if (victimDeath && responsiblePlayer != null
+                && gameState.getInfected().contains(responsiblePlayer)) {
+            gameState.addToConversionList(victim.getUniqueId());
         }
     }
 }

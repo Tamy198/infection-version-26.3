@@ -30,7 +30,6 @@ public class ExplosivePlacementListener implements Listener {
         UUID placer = event.getPlayer().getUniqueId();
 
         if (material.toString().equals("TNT")) {
-            System.out.println("Tnt placed by " + placer);
             BlockPlacer blockPlacer = new BlockPlacer(block, placer);
             storage.addTnt(blockPlacer);
         }
@@ -39,11 +38,14 @@ public class ExplosivePlacementListener implements Listener {
     @EventHandler
     public void onTntMinecartPlacement(EntityPlaceEvent event) {
         Entity entity = event.getEntity();
-        Player player = event.getPlayer();
 
-        EntityPlacer entityPlacer = new EntityPlacer(entity, player.getUniqueId());
+        EntityPlacer entityPlacer = new EntityPlacer(entity, event.getPlayer().getUniqueId());
         if (entity.getType().equals(EntityType.TNT_MINECART)) {
             storage.addTntMinecart(entityPlacer);
+        }
+
+        for (EntityPlacer e : storage.getTntMinecartPlaced()) {
+            System.out.println(e);
         }
     }
 }

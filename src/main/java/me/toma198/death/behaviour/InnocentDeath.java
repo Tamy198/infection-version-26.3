@@ -59,14 +59,12 @@ public class InnocentDeath implements DeathObserver {
             // if within 30 blocks, player gets infected by the infectious disease which is always
             // contracted from within 30 blocks away from an infected
             if (distFromImp <= INFECTION_RANGE) {
-                //activateConversion = true;
                 gameState.addToConversionList(player.getUniqueId());
             }
         }
 
         // else set innocent to dead
         if (!gameState.getConversionList().contains(player.getUniqueId())) {
-            //gameState.removeFromInnocents(player.getUniqueId());
             gameState.addToDead(player.getUniqueId());
 
             // Inform if imposters have won

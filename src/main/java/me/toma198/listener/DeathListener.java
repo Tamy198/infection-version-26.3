@@ -6,7 +6,6 @@ import me.toma198.infection.Game;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -73,8 +72,6 @@ public class DeathListener implements Listener {
         String deathMessage =
                 PlainTextComponentSerializer.plainText().serialize(event.deathMessage());
 
-        // TODO: check the players don't contain item kill words
-
         // Parse the attacker's (if any) name from the death message to see if killed by infected
         String attacker = "";
         for (String killWord : PLAYER_KILL_WORDS) {
@@ -107,14 +104,14 @@ public class DeathListener implements Listener {
             }
         }
 
-        // Dripstone trap
+        // Dripstone trap with no attacker in death message
         if (attacker.isEmpty() && deathMessage.contains("stalagmite")) {
-            //dripstoneDeath(victim, event.getEntity().getLocation(), dripstone);
+            dripstoneDeath(event.getPlayer(), event.getEntity().getLocation());
         }
     }
 
-    private void dripstoneDeath(Player victim, Location death, Block dripstone) {
-        UUID responsiblePlayer = storage.responsibleForDripstone(dripstone);
+    private void dripstoneDeath(Player victim, Location death) {
+        UUID responsiblePlayer = storage.responsibleForDripstone(death);
 
         if (responsiblePlayer != null && gameState.getInfected().contains(responsiblePlayer)) {
             gameState.addToConversionList(victim.getUniqueId());

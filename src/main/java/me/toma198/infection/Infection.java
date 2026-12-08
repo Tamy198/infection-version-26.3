@@ -45,6 +45,8 @@ public class Infection extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new KillListener(gameState, storage), this);
         getServer().getPluginManager().registerEvents(new ExplosiveDestroyedListener(storage), this);
         getServer().getPluginManager().registerEvents(new ExplosivePlacementListener(storage), this);
+        getServer().getPluginManager().registerEvents(new DripstoneDestroyedListener(storage), this);
+        getServer().getPluginManager().registerEvents(new DripstonePlacementListener(storage), this);
     }
 
     @Override
